@@ -12,6 +12,27 @@ opt.shiftwidth = 4
 opt.number = true
 opt.relativenumber = true
 
+-- lsp servers
+local lsp_servers = {
+    "lua_ls",
+    "nil_ls",
+
+    "zls",
+
+    "gopls",
+    "templ",
+
+    "superhtml",
+    "emmet_language_server",
+    "tsc",
+};
+
+vim.diagnostic.config({
+    virtual_text = false,
+    virtual_lines = { current_line = true },
+})
+
+
 -- Alt + jk move lines
 vim.keymap.set("n", "<A-j>", ":m .+1<CR>==", { desc = "Move line down" })
 vim.keymap.set("n", "<A-k>", ":m .-2<CR>==", { desc = "Move line up" })
@@ -23,11 +44,6 @@ vim.keymap.set("v", "<A-j>", ":m '>+1<CR>gv=gv", { desc = "Move line down" })
 vim.keymap.set({ "i", "n" }, "<esc>", "<cmd>noh<cr><esc>", { desc = "Escape and clear hlsearch" })
 
 vim.keymap.set("t", "<Esc>", "<C-\\><C-n>", { desc = "exit terminal insert mode" })
-
-vim.diagnostic.config({
-    virtual_text = false,
-    virtual_lines = { current_line = true },
-})
 
 opt.clipboard = "unnamedplus"
 
@@ -69,6 +85,10 @@ vim.keymap.set("n", "<leader>fg", builtin.live_grep, { desc = "Telescope live gr
 vim.keymap.set("n", "<leader>fb", builtin.buffers, { desc = "Telescope buffers" })
 
 -- lsp, completions
+for _, server in ipairs(lsp_servers) do
+    vim.lsp.enable(server)
+end
+
 vim.pack.add({
     {
         src = gh "saghen/blink.cmp",
@@ -76,10 +96,9 @@ vim.pack.add({
     },
     gh "rafamadriz/friendly-snippets",
     gh "folke/trouble.nvim",
-    gh "mason-org/mason.nvim",
-    gh "mason-org/mason-lspconfig.nvim",
     gh "neovim/nvim-lspconfig",
-})
+}, { load = true })
+
 require("blink.cmp").setup({
     keymap = { preset = "default" },
 
@@ -87,7 +106,10 @@ require("blink.cmp").setup({
         nerd_font_variant = "mono",
     },
 
-    completion = { documentation = { auto_show = true } },
+    completion = {
+        menu = { auto_show = true },
+        documentation = { auto_show = true },
+    },
 
     sources = {
         default = { "lsp", "path", "snippets", "buffer" },
@@ -102,14 +124,11 @@ require("blink.cmp").setup({
         },
     },
 })
-require("mason").setup()
-require("mason-lspconfig").setup()
 
 require("trouble").setup()
-
 vim.keymap.set("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Diagnostics (Trouble)" })
 
-vim.opt.signcolumn = "yes"
+opt.signcolumn = "yes"
 
 vim.keymap.set({ "n", "x" }, "<leader>lf", "<cmd>lua vim.lsp.buf.format({async = true})<cr>")
 vim.keymap.set("n", "gd", "<cmd>lua vim.lsp.buf.definition()<cr>")
@@ -117,7 +136,15 @@ vim.keymap.set("n", "<F2>", "<cmd>lua vim.lsp.buf.rename()<cr>")
 vim.keymap.set("n", "<F4>", "<cmd>lua vim.lsp.buf.code_action()<cr>")
 
 -- server configs
+vim.lsp.config("*", {
+    capabilities = {
+        textDocument = { completion = { completionItem = { snippetSupport = false } } },
+    },
+})
 vim.lsp.config("emmet_language_server", {
+    capabilities = {
+        textDocument = { completion = { completionItem = { snippetSupport = true } } },
+    },
     filetypes = {
         "astro",
         "css",
@@ -141,12 +168,8 @@ vim.lsp.config("pylsp", {
     settings = {
         pylsp = {
             plugins = {
-                pycodestyle = {
-                    maxLineLength = 999,
-                },
-                mccabe = {
-                    enabled = false,
-                },
+                pycodestyle = { maxLineLength = 999 },
+                mccabe = { enabled = false },
                 pyflakes = { enabled = false },
             },
         },
@@ -161,7 +184,6 @@ vim.lsp.config("lua_ls", {
         },
     },
 })
-
 
 -- treesitter
 vim.pack.add({ gh "nvim-treesitter/nvim-treesitter" })
@@ -193,7 +215,7 @@ vim.g.vimtex_compiler_latexmk = {
 vim.g.vimtex_compiler_latexmk_engines = { _ = "-xelatex" }
 
 -- Notes
-vim.opt.spelllang = "en_au"
+opt.spelllang = "en_au"
 vim.api.nvim_create_autocmd("FileType", {
     pattern = { "markdown", "tex" },
     callback = function()

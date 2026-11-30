@@ -56,6 +56,16 @@ if [[ -o interactive ]]; then
               open .
            fi
            (nohup xdg-open "$@" &> /dev/null &)
+
+    if _have nix; then
+        nd() {
+            if [ -z "$1" ]; then
+                nix flake show "$HOME/dotfiles"
+                echo "usage: nd <shell>"
+                return 1
+            fi
+
+            nix develop "$HOME/dotfiles#$1" -c zsh
         }
     fi
 
