@@ -56,6 +56,8 @@ if [[ -o interactive ]]; then
               open .
            fi
            (nohup xdg-open "$@" &> /dev/null &)
+        }
+    fi
 
     if _have nix; then
         nd() {
